@@ -1235,4 +1235,5 @@ polyline.tf-ln{fill:none}.tf-ah{stroke:none}
 @keyframes ksFlash{0%,60%{box-shadow:0 0 0 3px #00aeef,0 0 0 9px rgb(0 174 239/.18)}100%{box-shadow:none}}
 #mapSec{scroll-margin-top:calc(var(--navH,0px) + 64px)}
 
+.authors .au-org{flex-basis:100%}
 .authors .au-lbl{opacity:.7;margin-right:-6px}
