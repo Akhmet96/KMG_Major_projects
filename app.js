@@ -2861,19 +2861,20 @@ function lighten(c, a) {
   return '#' + f(n >> 16 & 255) + f(n >> 8 & 255) + f(n & 255);
 }
 function heroInit() {
-  const st = FIELDS.map(k => ({ k, ...prodStats(k, 'oil', LAST_COMMON()) }));
+  const st = FIELDS.map(k => ({ k, ...prodStats(k, 'oil', DATA.prod[k].last) }));
+  const sameP = st.every(s => s.months === st[0].months), perL = sameP ? ytdLabel(st[0].months) : '2026 г. по последним данным';
   const F = sum(st.map(s => s.fYTD)), P = sum(st.map(s => s.pYTD));
   const T = FIELDS.map(k => k === 'Y' ? DATA.geo.Y.objects[0] : DATA.geo[k].totals[0]);
   $('#heroStats').innerHTML = [
-    { v: fmt(F / 1000, 2), u: 'млн т', l: `нефть, факт ${ytdLabel(st[0].months)}` },
+    { v: fmt(F / 1000, 2), u: 'млн т', l: `нефть, факт ${perL}` },
     { v: pct(F / P), l: 'выполнение плана за период' },
     { v: fmt(sum(T.map(t => t.recOil)) / 1000, 2), u: 'млрд т', l: 'извлекаемые запасы нефти' }
   ].map(s => `<div class="hs"><span class="v">${s.v}${s.u ? `<small>${s.u}</small>` : ''}</span><span class="l">${s.l}</span></div>`).join('');
   $$('#heroStats .v').forEach(el => countUp(el, 1400));
-  $('#flowCap').textContent = `Потоки нефти, ${ytdLabel(st[0].months)}: ширина ленты пропорциональна фактической добыче, рамка у источника — план. Нажмите на месторождение, чтобы открыть его.`;
+  $('#flowCap').textContent = `Потоки нефти, ${sameP ? perL : '2026 г. (у каждого месторождения — свой последний месяц факта)'}: ширина ленты пропорциональна фактической добыче, рамка у источника — план. Нажмите на месторождение, чтобы открыть его.`;
 
   const cv = $('#flow'), fig = cv.parentElement, lab = $('#flowLabels'), ctx = cv.getContext('2d');
-  lab.innerHTML = st.map(s => `<button type="button" class="fl" data-goto="${s.k}" aria-label="${esc(FN(s.k))}: ${fmt(s.fYTD)} тыс. т, ${pct(s.fYTD / s.pYTD, 0)} плана"><span class="dot" style="background:${({ Y: '#eaf3fb', X: '#8cc8f0', Z: '#3fa6e6', D: '#a7b6c8' })[s.k] || FC(s.k)}"></span><b>${FS(s.k)}</b><span class="fv">${fmt(s.fYTD)} тыс. т</span><span class="fr ${s.fYTD >= s.pYTD ? 'up' : 'dn'}">${pct(s.fYTD / s.pYTD, 0)} плана</span></button>`).join('') ;
+  lab.innerHTML = st.map(s => `<button type="button" class="fl" data-goto="${s.k}" aria-label="${esc(FN(s.k))}: ${fmt(s.fYTD)} тыс. т, ${pct(s.fYTD / s.pYTD, 0)} плана"><span class="dot" style="background:${({ Y: '#eaf3fb', X: '#8cc8f0', Z: '#3fa6e6', D: '#a7b6c8' })[s.k] || FC(s.k)}"></span><b>${FS(s.k)}</b><span class="fv">${fmt(s.fYTD)} тыс. т${sameP ? '' : `<small class="fp"> · янв–${MN[s.months - 1]}</small>`}</span><span class="fr ${s.fYTD >= s.pYTD ? 'up' : 'dn'}">${pct(s.fYTD / s.pYTD, 0)} плана</span></button>`).join('') ;
   const btns = $$('.fl', lab);
   let W = 0, H = 0, G = null, parts = [], col = {}, start = performance.now(), raf = 0, visible = true, lastT = 0;
 
